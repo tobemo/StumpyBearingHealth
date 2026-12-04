@@ -55,13 +55,10 @@ crossings are marked when they happen.
 ---
 
 ## Results
-### Conclusion
-- **Intra** triggers earlier, depending on the threshold; it is hard to say
-  whether this is over-eager or genuinely early.
-- **Inter** multivariate detection finds anomalies a couple of hours earlier
-  than the univariate version.
-- Both approaches flag the visual degradation around **2004-02-16**, with
-  earlier crossings at lower thresholds.
+The bearings begin to degrade about a day before the vibration signal visibly jumps, and about three days before the run ends.
+The most dependable early warning came from summarising each 1-second window into simple statistics and tracking those summaries over time. Comparing raw windows directly was more
+sensitive, but with only a short healthy reference it also raised early false
+alarms.
 
 ### Intra-window
 
@@ -84,52 +81,72 @@ first 3-std crossing marked only when it happens.*
 
 ---
 
-## Repository layout
+## Conclusion
 
-```
-├── notebooks/
-│   ├── initial_exploration.ipynb        # dataset walkthrough and quirks
-│   ├── aggregation.ipynb                # early aggregation experiments
-│   ├── intra_window_features.ipynb      # intra-window detectors
-│   └── inter_window_comparison.ipynb    # inter-window detectors
-├── scripts/
-│   ├── fetch_data.py                    # download the IMS dataset
-│   ├── render_streaming_gif.py          # render the intra-window GIF
-│   └── render_inter_streaming_gif.py    # render the inter-window GIF
-├── src/bearings/                        # package source
-├── assets/                              # generated animations
-└── storage/                             # downloaded data (gitignored)
-```
 
-## Getting started
+A quick glossary for the rest of this section:
 
-Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
+- **Intra** — summarise what is *inside* each 1-second window, then track those
+  summaries over time.
+- **Inter** — compare each raw 1-second window *against* healthy reference
+  windows.
+- **Multivariate** — use all four summary features (`mean`, `std`, `min`,
+  `max`); **univariate** — use `std` only.
+- **σ (standard deviation)** — how far a score sits above the healthy baseline;
+  a higher threshold means fewer alarms.
 
-```bash
-uv sync
-```
+### Online results (no look-ahead, 5σ)
 
-Download and extract the dataset into `storage/`, so that the files live under
-`storage/IMS/IMS/2nd_test/`:
+| Detector | First 5σ detection | Lead time vs. Feb 17 jump |
+| --- | --- | --- |
+| Intra — AB-join (`std`, univariate) | 2004-02-16 03:42 | ~1 day |
+| Intra — `mstump` (multivariate) | 2004-02-16 09:32 | ~0.6 day |
+| Inter — raw cross matrix profile (coarse) | 2004-02-15 05:12 | ~2 days (could be a false positive) |
 
-```bash
-uv run scripts/fetch_data.py
-unzip storage/IMS_Bearings.zip -d storage/
-```
+Reference points: the healthy baseline ends around **Feb 13 07:42**, the `std`
+trend starts rising around **Feb 16**, it jumps clearly around **Feb 17**, and
+the recording ends at **Feb 19 06:22**.
 
-Then open the notebooks in `notebooks/` with your editor (e.g. VS Code), or start
-JupyterLab:
+The comparison is not perfectly even: intra calibrates on 128 windows (~21
+hours), while inter uses only 4 reference windows with ~30 minutes of
+calibration. That shorter baseline is a large part of why inter fires so early.
 
-```bash
-uv run --with jupyterlab jupyter lab
-```
+### Takeaways
 
-To regenerate the README animations:
+1. Every detector flags degradation before failure. The credible common signal
+   is around **Feb 16**, roughly a day before the obvious mechanical jump.
+2. The simplest detector — the univariate `std` AB-join — gave the best
+   sensitivity/simplicity tradeoff and the earliest 5σ intra warning
+   (**Feb 16 03:42**).
+3. Multivariate `mstump` fires about six hours later online. It does not buy
+   extra lead time here, but it corroborates the signal across all four features
+   and could catch failures that do not show up in `std` alone.
+4. Inter is the most sensitive approach and the least trustworthy in this setup.
+   It fired within 10 minutes at 3σ and about two days before the jump at 5σ.
+5. Threshold choice is a maintenance-policy tradeoff, not just an accuracy
+   question: 3σ warned up to a day earlier than 5σ but produced more alarms.
 
-```bash
-uv run scripts/render_streaming_gif.py
-uv run scripts/render_inter_streaming_gif.py
-```
+### Recommendation
+
+Use the intra `std` AB-join as the default baseline for its simplicity and lead
+time, and monitor multivariate `mstump` as a confirmation channel. Treat the
+inter raw-window detector as experimental until it has a longer healthy
+baseline and a persistence rule (for example, require several consecutive
+crossings before raising an alarm). Before trusting any of these in practice,
+validate across more bearings and runs and compare against a simple `std`
+threshold baseline.
+
+### Caveats
+
+- One bearing, one run, and no labelled failure time: the benchmark dates are
+  visual estimates.
+- `bearing_0` and `std` were chosen after visual inspection, so there is
+  selection bias.
+- Motif length, baseline length, downsampling, and the `normalize=False` choice
+  all affect the results; z-normalizing would hide the gradual volatility
+  increase that matters here.
+
+---
 
 ## Limitations
 
@@ -138,3 +155,8 @@ uv run scripts/render_inter_streaming_gif.py
 - The univariate case uses only `std`, again chosen after visual inspection as
   the most descriptive feature.
 - These are exploratory demos, not a validated predictive-maintenance system.
+
+---
+# References
+- https://stumpy.readthedocs.io/en/latest/
+- https://data.nasa.gov/dataset/ims-bearings
