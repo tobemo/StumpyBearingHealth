@@ -48,6 +48,11 @@ Note that I only used one of the available tests: `2nd_test`.
 2 approaches were compared
 - intra: copmute per window statistics, so summarize each 1 second window, and check for anomalies
 - inter: use earlier windows as a baseline and compare later incoming windows against this baseline, so compare later 1-second windows to earlier ones, no features are derived, this is applied to the raw series
+
+![Online STUMPY anomaly replay](assets/streaming_intra.gif)
+
+*Intra-window detectors replayed online with no look-ahead: the AB-join compares each incoming `std` window with a fixed healthy reference, while the multivariate `mstump` self-join is recomputed hourly on all windows observed so far. Both scores are z-normalized and evaluated at the 5-std threshold; the first crossings are marked only when they happen.*
+
 ### Conclusion
 - intra vs inter
     - intra triggers earlier, depending on threshold
