@@ -7,6 +7,11 @@ A small demo that applies [STUMPY](https://stumpy.readthedocs.io/en/latest/index
 STUMPY efficiently scans large time series to find patterns and anti-patterns through the **matrix profile**.
 The IMS Bearings dataset contains vibration measurements of industrial bearings run until failure, which makes it a natural testbed for detecting the onset of degradation.
 
+
+![Offline anomaly detection summary](assets/summary_bearing0.png)
+
+*Offline summary for `bearing_0`: within-window vibration trend plus three matrix-profile scores (intra AB-join, intra multivariate `mstump`, inter cross-matrix-profile). Vertical dotted lines mark the first offline detection above a 5 std threshold (per method). \*Matrix-profile scores are normalized to healthy-baseline standard deviations.*
+
 ---
 
 ## Intent
