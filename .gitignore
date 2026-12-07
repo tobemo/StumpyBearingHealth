@@ -153,9 +153,5 @@ configs/local/default.yaml
 # Aim logging
 .aim
 
-# Notebooks
-notebooks/
-*.ipynb
-
 # Cache
 storage/
