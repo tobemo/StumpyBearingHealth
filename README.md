@@ -128,3 +128,8 @@ Before trusting any of these in practice, validate across more bearings and runs
 
 - https://stumpy.readthedocs.io/en/latest/
 - https://data.nasa.gov/dataset/ims-bearings
+
+## Licenses & attribution
+
+- **STUMPY** (matrix-profile library used in this project): BSD-3-Clause — Copyright 2019 TD Ameritrade. STUMPY is a trademark of TD Ameritrade IP Company, Inc. License: https://github.com/stumpy-dev/stumpy/blob/main/LICENSE.txt
+- **IMS Bearing Data Set** (`2nd_test` subset analyzed): provided by the NSF I/UCR Center for Intelligent Maintenance Systems (IMS), University of Cincinnati, with support from Rexnord Corp.; distributed via the NASA Prognostics Data Repository. License/terms: U.S. Government Work (https://www.usa.gov/government-works). Citation: J. Lee, H. Qiu, G. Yu, J. Lin, and Rexnord Technical Services (2007). IMS, University of Cincinnati. "Bearing Data Set", NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA. https://data.nasa.gov/dataset/ims-bearings
